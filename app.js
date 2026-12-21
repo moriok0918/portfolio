@@ -287,6 +287,7 @@ function initialize() {
   const form = document.querySelector("#allocation-form");
   const input = document.querySelector("#monthly-gross");
   const error = document.querySelector("#input-error");
+  const resultPanel = document.querySelector("#result-panel");
 
   function calculate() {
     try {
@@ -295,8 +296,10 @@ function initialize() {
       error.hidden = true;
       error.textContent = "";
       input.removeAttribute("aria-invalid");
+      resultPanel.hidden = false;
       renderResults(monthlyGrossManYen, results);
     } catch (caughtError) {
+      resultPanel.hidden = true;
       error.textContent = caughtError.message;
       error.hidden = false;
       input.setAttribute("aria-invalid", "true");
