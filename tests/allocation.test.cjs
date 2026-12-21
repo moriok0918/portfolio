@@ -27,9 +27,9 @@ assert.deepEqual(amounts(79), [193000, 212000, 56000, 79000, 250000]);
 assert.equal(amounts(310).reduce((sum, value) => sum + value, 0), 3100000);
 assert.equal(amounts(1000)[3], 1000000);
 
-assert.equal(subcategoryAmount(20, "交際", "推し・ホスト"), 6000);
-assert.equal(subcategoryAmount(30, "交際", "推し・ホスト"), 13000);
-assert.equal(subcategoryAmount(90, "交際", "推し・ホスト"), 40000);
+assert.equal(subcategoryAmount(20, "交際", "推し"), 6000);
+assert.equal(subcategoryAmount(30, "交際", "推し"), 13000);
+assert.equal(subcategoryAmount(90, "交際", "推し"), 40000);
 assert.equal(subcategoryAmount(90, "美容", "美容"), 27000);
 assert.equal(subcategoryAmount(90, "投資", "預金"), 179000);
 assert.equal(subcategoryAmount(90, "投資", "投資"), 180000);

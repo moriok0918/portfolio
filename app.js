@@ -37,7 +37,7 @@ const CATEGORIES = [
       { name: "外食", weight: 20 },
       { name: "旅行", weight: 15 },
       { name: "趣味", weight: 15 },
-      { name: "推し・ホスト", weight: 40 },
+      { name: "推し", weight: 40 },
     ],
   },
   {
