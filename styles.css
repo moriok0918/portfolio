@@ -224,10 +224,9 @@ button:focus-visible {
 }
 
 .category-card {
-  border: 1px solid var(--border);
   border-radius: 18px;
   padding: 18px;
-  background: #fff;
+  color: #fff;
 }
 
 .category-header {
@@ -235,7 +234,7 @@ button:focus-visible {
   justify-content: space-between;
   gap: 14px;
   align-items: baseline;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
   padding-bottom: 10px;
   margin-bottom: 10px;
 }
@@ -257,7 +256,7 @@ button:focus-visible {
   display: flex;
   justify-content: space-between;
   gap: 14px;
-  color: #4b3b35;
+  color: #fff;
 }
 
 .disclaimer {

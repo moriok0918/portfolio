@@ -284,6 +284,7 @@ function renderResults(monthlyGrossManYen, results) {
   results.forEach((result) => {
     const card = document.createElement("article");
     card.className = "category-card";
+    card.style.backgroundColor = result.color;
 
     const header = document.createElement("div");
     header.className = "category-header";
