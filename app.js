@@ -25,7 +25,7 @@ const CATEGORIES = [
     color: "#8f6fc8",
     subcategories: [
       { name: "美容", weight: 30 },
-      { name: "衣装", weight: 20 },
+      { name: "衣服", weight: 20 },
       { name: "化粧品", weight: 20 },
     ],
   },
@@ -38,7 +38,6 @@ const CATEGORIES = [
       { name: "旅行", weight: 15 },
       { name: "趣味", weight: 15 },
       { name: "推し・ホスト", weight: 40 },
-      { name: "その他交際", weight: 10 },
     ],
   },
   {
