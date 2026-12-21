@@ -52,27 +52,20 @@ const CATEGORIES = [
     name: "貯蓄・将来投資",
     color: "#4f9d72",
     subcategories: [
-      { name: "預金", ratio: 40 },
-      { name: "投資", ratio: 40 },
-      { name: "老後資金", ratio: 20 },
+      { name: "預金", ratio: 50 },
+      { name: "投資", ratio: 50 },
     ],
-  },
-  {
-    id: "free",
-    name: "自由支出・バッファ",
-    color: "#d7b84a",
-    subcategories: [],
   },
 ];
 
 // Base values are in CATEGORIES order. Each rate is base / sum(base).
 // This is the proportional redistribution after removing the tax/reserve category.
 const BANDS = [
-  { min: 10, maxExclusive: 20, base: [30, 35, 5, 5, 10, 10] },
-  { min: 20, maxExclusive: 30, base: [28, 32, 6, 7, 12, 8] },
-  { min: 30, maxExclusive: 50, base: [25, 28, 7, 8, 16, 8] },
-  { min: 50, maxExclusive: 80, base: [20, 22, 7, 10, 23, 8] },
-  { min: 80, maxExclusive: 1001, base: [15, 18, 7, 10, 30, 10] },
+  { min: 10, maxExclusive: 20, base: [30, 35, 5, 5, 10] },
+  { min: 20, maxExclusive: 30, base: [28, 32, 6, 7, 12] },
+  { min: 30, maxExclusive: 50, base: [25, 28, 7, 8, 16] },
+  { min: 50, maxExclusive: 80, base: [20, 22, 7, 10, 23] },
+  { min: 80, maxExclusive: 1001, base: [15, 18, 7, 10, 30] },
 ];
 
 function roundRationalTo1000(totalYen, numerator, denominator) {
@@ -122,8 +115,23 @@ function calculateAllocation(monthlyGrossManYen) {
     roundRationalTo1000(totalYen, fraction.numerator, fraction.denominator),
   );
 
-  // The free category absorbs the category rounding difference.
-  amounts[5] = totalYen - amounts.slice(0, 5).reduce((sum, value) => sum + value, 0);
+  // The largest category absorbs the category rounding difference.
+  let largestCategoryIndex = 0;
+  fractions.forEach((fraction, index) => {
+    const rate = fraction.numerator / fraction.denominator;
+    const largestRate =
+      fractions[largestCategoryIndex].numerator /
+      fractions[largestCategoryIndex].denominator;
+    if (rate > largestRate) {
+      largestCategoryIndex = index;
+    }
+  });
+  amounts[largestCategoryIndex] =
+    totalYen -
+    amounts.reduce(
+      (sum, value, index) => (index === largestCategoryIndex ? sum : sum + value),
+      0,
+    );
 
   return CATEGORIES.map((category, index) => {
     const amount = amounts[index];
@@ -286,7 +294,6 @@ function initialize() {
   const form = document.querySelector("#allocation-form");
   const input = document.querySelector("#monthly-gross");
   const error = document.querySelector("#input-error");
-  const resetButton = document.querySelector("#reset-button");
 
   function calculate() {
     try {
@@ -309,12 +316,6 @@ function initialize() {
     calculate();
   });
 
-  resetButton.addEventListener("click", () => {
-    input.value = "20";
-    calculate();
-    input.focus();
-    input.select();
-  });
 
   calculate();
 }
