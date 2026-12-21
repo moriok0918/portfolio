@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>理想分配シミュレーター</title>
+  <meta name="description" content="月額面から、カテゴリ別金額と内訳金額で理想的なお金の分け方を計算します。">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">女性向け・簡易モデル</p>
+      <h1>理想分配シミュレーター</h1>
+      <p class="lead">月額面から、理想的なお金の分け方を計算します。</p>
+    </header>
+
+    <section class="layout" aria-label="理想分配シミュレーター">
+      <form id="allocation-form" class="panel input-panel" novalidate>
+        <label for="monthly-gross">月額面（万円）</label>
+        <div class="input-row">
+          <input
+            id="monthly-gross"
+            name="monthly-gross"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            value="20"
+            aria-describedby="input-help input-error"
+          >
+          <span class="unit">万円</span>
+        </div>
+        <p id="input-help" class="help">月収が変動する場合は、最も良い月の月額面を入力してください。</p>
+        <p id="input-error" class="error" role="alert" hidden></p>
+        <button type="submit">計算する</button>
+        <p class="privacy">入力値は保存されません。ブラウザ内でのみ計算します。</p>
+      </form>
+
+      <section class="panel result-panel" aria-live="polite" aria-label="計算結果">
+        <div class="result-heading">
+          <div>
+            <p class="result-label">入力した月額面</p>
+            <p id="result-income" class="result-income">20万円</p>
+          </div>
+          <button id="reset-button" class="secondary" type="button">もう一度計算する</button>
+        </div>
+
+        <div class="chart-wrap">
+          <svg id="pie-chart" viewBox="0 0 220 220" role="img" aria-label="6カテゴリの円グラフ"></svg>
+          <ul id="chart-legend" class="legend"></ul>
+        </div>
+
+        <div id="category-results" class="category-results"></div>
+
+        <p class="disclaimer">
+          税金・国民健康保険・年金・予備費は考慮していない簡易モデルです。結果は、最も良い月の月額面に対する標準的な目安であり、実際の手取り予算ではありません。借金、扶養、病気、住居事情などによって適切な分配は変わります。
+        </p>
+      </section>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

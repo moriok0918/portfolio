@@ -1,0 +1,53 @@
+const assert = require("node:assert/strict");
+const { calculateAllocation, parseInput } = require("../app.js");
+
+function amounts(monthlyGrossManYen) {
+  return calculateAllocation(monthlyGrossManYen).map((category) => category.amount);
+}
+
+function subcategoryAmount(monthlyGrossManYen, categoryName, subcategoryName) {
+  const category = calculateAllocation(monthlyGrossManYen).find(
+    (candidate) => candidate.name === categoryName,
+  );
+  return category.subcategories.find(
+    (subcategory) => subcategory.name === subcategoryName,
+  ).amount;
+}
+
+assert.deepEqual(amounts(10), [32000, 37000, 5000, 5000, 11000, 10000]);
+assert.deepEqual(amounts(20), [60000, 69000, 13000, 15000, 26000, 17000]);
+assert.deepEqual(amounts(30), [82000, 91000, 23000, 26000, 52000, 26000]);
+assert.deepEqual(amounts(50), [111000, 122000, 39000, 50000, 133000, 45000]);
+assert.deepEqual(amounts(80), [133000, 160000, 62000, 80000, 276000, 89000]);
+assert.deepEqual(amounts(90), [150000, 180000, 70000, 90000, 310000, 100000]);
+assert.equal(amounts(310).reduce((sum, value) => sum + value, 0), 3100000);
+assert.equal(amounts(1000)[3], 1000000);
+
+assert.equal(subcategoryAmount(20, "交際・娯楽", "推し・ホスト"), 6000);
+assert.equal(subcategoryAmount(30, "交際・娯楽", "推し・ホスト"), 10000);
+assert.equal(subcategoryAmount(90, "交際・娯楽", "推し・ホスト"), 35000);
+assert.equal(subcategoryAmount(90, "美容・仕事関連", "美容"), 20000);
+
+for (const monthlyGrossManYen of [10, 19, 20, 29, 30, 49, 50, 79, 80, 90, 310, 1000]) {
+  const results = calculateAllocation(monthlyGrossManYen);
+  assert.equal(
+    results.reduce((sum, category) => sum + category.amount, 0),
+    monthlyGrossManYen * 10000,
+  );
+  for (const category of results) {
+    if (category.subcategories.length > 0) {
+      assert.equal(
+        category.subcategories.reduce((sum, subcategory) => sum + subcategory.amount, 0),
+        category.amount,
+      );
+    }
+  }
+}
+
+assert.equal(parseInput("２０"), 20);
+assert.throws(() => parseInput("20.5"), /整数/);
+assert.throws(() => parseInput(""), /整数/);
+assert.throws(() => calculateAllocation(9), /10万円以上/);
+assert.throws(() => calculateAllocation(1001), /1000万円以下/);
+
+console.log("All allocation tests passed.");
