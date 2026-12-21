@@ -147,13 +147,6 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
-button.secondary {
-  width: auto;
-  background: var(--surface-soft);
-  color: var(--accent-dark);
-  padding: 10px 16px;
-}
-
 .result-heading {
   display: flex;
   justify-content: space-between;
@@ -267,11 +260,6 @@ button.secondary {
   color: #4b3b35;
 }
 
-.no-sub {
-  margin: 0;
-  color: var(--muted);
-}
-
 .disclaimer {
   margin: 20px 0 0;
   padding: 16px;
@@ -298,7 +286,4 @@ button.secondary {
     flex-direction: column;
   }
 
-  button.secondary {
-    width: 100%;
-  }
 }

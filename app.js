@@ -59,7 +59,7 @@ const CATEGORIES = [
 ];
 
 // Base values are in CATEGORIES order. Each rate is base / sum(base).
-// This is the proportional redistribution after removing the tax/reserve category.
+// This is the proportional redistribution after removing the tax/reserve and free categories.
 const BANDS = [
   { min: 10, maxExclusive: 20, base: [30, 35, 5, 5, 10] },
   { min: 20, maxExclusive: 30, base: [28, 32, 6, 7, 12] },
@@ -253,26 +253,19 @@ function renderResults(monthlyGrossManYen, results) {
     header.append(title, amount);
     card.append(header);
 
-    if (result.subcategories.length === 0) {
-      const note = document.createElement("p");
-      note.className = "no-sub";
-      note.textContent = "内訳なし";
-      card.append(note);
-    } else {
-      const list = document.createElement("ul");
-      list.className = "sub-list";
-      result.subcategories.forEach((subcategory) => {
-        const item = document.createElement("li");
-        const name = document.createElement("span");
-        name.textContent = subcategory.name;
-        const subAmount = document.createElement("span");
-        subAmount.className = "sub-amount";
-        subAmount.textContent = formatYen(subcategory.amount);
-        item.append(name, subAmount);
-        list.append(item);
-      });
-      card.append(list);
-    }
+    const list = document.createElement("ul");
+    list.className = "sub-list";
+    result.subcategories.forEach((subcategory) => {
+      const item = document.createElement("li");
+      const name = document.createElement("span");
+      name.textContent = subcategory.name;
+      const subAmount = document.createElement("span");
+      subAmount.className = "sub-amount";
+      subAmount.textContent = formatYen(subcategory.amount);
+      item.append(name, subAmount);
+      list.append(item);
+    });
+    card.append(list);
 
     container.append(card);
   });
