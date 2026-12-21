@@ -5,55 +5,50 @@ const CATEGORIES = [
     id: "housing",
     name: "住居費",
     color: "#c6537a",
-    subcategories: [
-      { name: "家賃・住宅ローン返済", ratio: 90 },
-      { name: "管理費等", ratio: 10 },
-    ],
+    subcategories: [{ name: "家賃", weight: 100 }],
   },
   {
     id: "living",
     name: "生活費",
     color: "#e58e5a",
     subcategories: [
-      { name: "食費", ratio: 40 },
-      { name: "光熱費", ratio: 15 },
-      { name: "通信費", ratio: 10 },
-      { name: "交通費", ratio: 15 },
-      { name: "医療費", ratio: 10 },
-      { name: "日用品", ratio: 10 },
+      { name: "食費", weight: 40 },
+      { name: "光熱費", weight: 15 },
+      { name: "通信費", weight: 10 },
+      { name: "交通費", weight: 15 },
+      { name: "医療費", weight: 10 },
     ],
   },
   {
-    id: "beautyWork",
-    name: "美容・仕事関連",
+    id: "beauty",
+    name: "美容",
     color: "#8f6fc8",
     subcategories: [
-      { name: "美容", ratio: 30 },
-      { name: "衣装", ratio: 20 },
-      { name: "化粧品", ratio: 20 },
-      { name: "仕事道具", ratio: 15 },
-      { name: "資格・学習", ratio: 15 },
+      { name: "美容", weight: 30 },
+      { name: "衣装", weight: 20 },
+      { name: "化粧品", weight: 20 },
     ],
   },
   {
-    id: "entertainment",
-    name: "交際・娯楽",
+    id: "social",
+    name: "交際",
     color: "#4d9db8",
     subcategories: [
-      { name: "外食", ratio: 20 },
-      { name: "旅行", ratio: 15 },
-      { name: "趣味", ratio: 15 },
-      { name: "推し・ホスト", ratio: 40 },
-      { name: "その他交際・娯楽", ratio: 10 },
+      { name: "外食", weight: 20 },
+      { name: "旅行", weight: 15 },
+      { name: "趣味", weight: 15 },
+      { name: "推し・ホスト", weight: 40 },
+      { name: "その他交際", weight: 10 },
     ],
   },
   {
-    id: "savings",
-    name: "貯蓄・将来投資",
+    id: "investment",
+    name: "投資",
     color: "#4f9d72",
     subcategories: [
-      { name: "預金", ratio: 50 },
-      { name: "投資", ratio: 50 },
+      { name: "預金", weight: null },
+      { name: "投資", weight: null },
+      { name: "学習", weight: null },
     ],
   },
 ];
@@ -74,9 +69,9 @@ function roundRationalTo1000(totalYen, numerator, denominator) {
   return Math.floor((2 * totalYen * numerator + 1000 * denominator) / (2000 * denominator)) * 1000;
 }
 
-function roundSubcategoryTo1000(categoryYen, ratioPercent) {
-  // Round categoryYen * ratioPercent / 100 to the nearest 1,000 yen, half up.
-  return Math.floor((2 * categoryYen * ratioPercent + 100000) / 200000) * 1000;
+function roundSubcategoryTo1000(categoryYen, weight, weightSum) {
+  // Round categoryYen * weight / weightSum to the nearest 1,000 yen, half up.
+  return Math.floor((2 * categoryYen * weight + 1000 * weightSum) / (2000 * weightSum)) * 1000;
 }
 
 function calculateAllocation(monthlyGrossManYen) {
@@ -99,17 +94,37 @@ function calculateAllocation(monthlyGrossManYen) {
   // Exact category fractions as numerator / denominator.
   const fractions = band.base.map((base) => ({ numerator: base, denominator: baseSum }));
 
-  // Entertainment is capped at 10% of monthly gross; the excess goes to savings.
-  const entertainmentIndex = 3;
-  const savingsIndex = 4;
-  if (band.base[entertainmentIndex] / baseSum > 0.1) {
-    fractions[entertainmentIndex] = { numerator: 1, denominator: 10 };
-    fractions[savingsIndex] = {
+  // Social spending is capped at 10% of monthly gross; the excess goes to investment.
+  const socialIndex = 3;
+  const investmentIndex = 4;
+  if (band.base[socialIndex] / baseSum > 0.1) {
+    fractions[socialIndex] = { numerator: 1, denominator: 10 };
+    fractions[investmentIndex] = {
       numerator:
-        10 * (band.base[savingsIndex] + band.base[entertainmentIndex]) - baseSum,
+        10 * (band.base[investmentIndex] + band.base[socialIndex]) - baseSum,
       denominator: 10 * baseSum,
     };
   }
+
+  // Removing work tools redistributes its share across beauty, clothing,
+  // cosmetics, and learning. The learning share then moves from the beauty
+  // category to the investment category.
+  const beautyIndex = 2;
+  const savingsFraction = fractions[investmentIndex];
+  const learningFraction = {
+    numerator: fractions[beautyIndex].numerator * 15,
+    denominator: fractions[beautyIndex].denominator * 85,
+  };
+  fractions[beautyIndex] = {
+    numerator: fractions[beautyIndex].numerator * 70,
+    denominator: fractions[beautyIndex].denominator * 85,
+  };
+  fractions[investmentIndex] = {
+    numerator:
+      savingsFraction.numerator * learningFraction.denominator +
+      learningFraction.numerator * savingsFraction.denominator,
+    denominator: savingsFraction.denominator * learningFraction.denominator,
+  };
 
   const amounts = fractions.map((fraction) =>
     roundRationalTo1000(totalYen, fraction.numerator, fraction.denominator),
@@ -137,31 +152,60 @@ function calculateAllocation(monthlyGrossManYen) {
     const amount = amounts[index];
     let subcategories = [];
 
-    if (category.subcategories.length > 0) {
-      const subAmounts = category.subcategories.map((subcategory) =>
-        roundSubcategoryTo1000(amount, subcategory.ratio),
+    let subAmounts;
+    let largestIndex = 0;
+    if (index === investmentIndex) {
+      const subFractions = [
+        {
+          numerator: savingsFraction.numerator,
+          denominator: savingsFraction.denominator * 2,
+        },
+        {
+          numerator: savingsFraction.numerator,
+          denominator: savingsFraction.denominator * 2,
+        },
+        learningFraction,
+      ];
+      subAmounts = subFractions.map((fraction) =>
+        roundRationalTo1000(totalYen, fraction.numerator, fraction.denominator),
       );
-
-      // Adjust the largest subcategory; ties use the first listed subcategory.
-      let largestIndex = 0;
-      category.subcategories.forEach((subcategory, subcategoryIndex) => {
-        if (subcategory.ratio > category.subcategories[largestIndex].ratio) {
+      subFractions.forEach((fraction, subcategoryIndex) => {
+        const rate = fraction.numerator / fraction.denominator;
+        const largestRate =
+          subFractions[largestIndex].numerator /
+          subFractions[largestIndex].denominator;
+        if (rate > largestRate) {
           largestIndex = subcategoryIndex;
         }
       });
-      subAmounts[largestIndex] =
-        amount -
-        subAmounts.reduce(
-          (sum, value, subcategoryIndex) =>
-            subcategoryIndex === largestIndex ? sum : sum + value,
-          0,
-        );
-
-      subcategories = category.subcategories.map((subcategory, subcategoryIndex) => ({
-        name: subcategory.name,
-        amount: subAmounts[subcategoryIndex],
-      }));
+    } else {
+      const weightSum = category.subcategories.reduce(
+        (sum, subcategory) => sum + subcategory.weight,
+        0,
+      );
+      subAmounts = category.subcategories.map((subcategory) =>
+        roundSubcategoryTo1000(amount, subcategory.weight, weightSum),
+      );
+      category.subcategories.forEach((subcategory, subcategoryIndex) => {
+        if (subcategory.weight > category.subcategories[largestIndex].weight) {
+          largestIndex = subcategoryIndex;
+        }
+      });
     }
+
+    // Adjust the largest subcategory; ties use the first listed subcategory.
+    subAmounts[largestIndex] =
+      amount -
+      subAmounts.reduce(
+        (sum, value, subcategoryIndex) =>
+          subcategoryIndex === largestIndex ? sum : sum + value,
+        0,
+      );
+
+    subcategories = category.subcategories.map((subcategory, subcategoryIndex) => ({
+      name: subcategory.name,
+      amount: subAmounts[subcategoryIndex],
+    }));
 
     return {
       id: category.id,

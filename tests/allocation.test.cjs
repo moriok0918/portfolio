@@ -14,25 +14,27 @@ function subcategoryAmount(monthlyGrossManYen, categoryName, subcategoryName) {
   ).amount;
 }
 
-assert.deepEqual(amounts(10), [35000, 41000, 6000, 6000, 12000]);
-assert.deepEqual(amounts(20), [66000, 76000, 14000, 16000, 28000]);
-assert.deepEqual(amounts(30), [89000, 100000, 25000, 29000, 57000]);
-assert.deepEqual(amounts(50), [122000, 134000, 43000, 50000, 151000]);
-assert.deepEqual(amounts(80), [150000, 180000, 70000, 80000, 320000]);
-assert.deepEqual(amounts(90), [169000, 203000, 79000, 90000, 359000]);
-assert.deepEqual(amounts(19), [67000, 79000, 11000, 11000, 22000]);
-assert.deepEqual(amounts(29), [96000, 109000, 20000, 24000, 41000]);
-assert.deepEqual(amounts(49), [146000, 163000, 41000, 47000, 93000]);
-assert.deepEqual(amounts(79), [193000, 212000, 67000, 79000, 239000]);
+assert.deepEqual(amounts(10), [35000, 41000, 5000, 6000, 13000]);
+assert.deepEqual(amounts(20), [66000, 75000, 12000, 16000, 31000]);
+assert.deepEqual(amounts(30), [89000, 99000, 21000, 29000, 62000]);
+assert.deepEqual(amounts(50), [122000, 134000, 35000, 50000, 159000]);
+assert.deepEqual(amounts(80), [150000, 180000, 58000, 80000, 332000]);
+assert.deepEqual(amounts(90), [169000, 203000, 65000, 90000, 373000]);
+assert.deepEqual(amounts(19), [67000, 79000, 9000, 11000, 24000]);
+assert.deepEqual(amounts(29), [96000, 108000, 17000, 24000, 45000]);
+assert.deepEqual(amounts(49), [146000, 162000, 34000, 47000, 101000]);
+assert.deepEqual(amounts(79), [193000, 212000, 56000, 79000, 250000]);
 assert.equal(amounts(310).reduce((sum, value) => sum + value, 0), 3100000);
 assert.equal(amounts(1000)[3], 1000000);
 
-assert.equal(subcategoryAmount(20, "交際・娯楽", "推し・ホスト"), 7000);
-assert.equal(subcategoryAmount(30, "交際・娯楽", "推し・ホスト"), 12000);
-assert.equal(subcategoryAmount(90, "交際・娯楽", "推し・ホスト"), 35000);
-assert.equal(subcategoryAmount(90, "美容・仕事関連", "美容"), 23000);
-assert.equal(subcategoryAmount(90, "貯蓄・将来投資", "預金"), 179000);
-assert.equal(subcategoryAmount(90, "貯蓄・将来投資", "投資"), 180000);
+assert.equal(subcategoryAmount(20, "交際", "推し・ホスト"), 7000);
+assert.equal(subcategoryAmount(30, "交際", "推し・ホスト"), 12000);
+assert.equal(subcategoryAmount(90, "交際", "推し・ホスト"), 35000);
+assert.equal(subcategoryAmount(90, "美容", "美容"), 27000);
+assert.equal(subcategoryAmount(90, "投資", "預金"), 179000);
+assert.equal(subcategoryAmount(90, "投資", "投資"), 180000);
+assert.equal(subcategoryAmount(90, "投資", "学習"), 14000);
+assert.equal(subcategoryAmount(20, "住居費", "家賃"), 66000);
 
 for (const monthlyGrossManYen of [10, 19, 20, 29, 30, 49, 50, 79, 80, 90, 310, 1000]) {
   const results = calculateAllocation(monthlyGrossManYen);
@@ -77,8 +79,8 @@ for (let monthlyGross = 10; monthlyGross <= 1000; monthlyGross += 1) {
       assert.ok(subcategory.amount >= 0, `subcategory amount at ${monthlyGross}`);
     }
   }
-  const entertainment = results.find((category) => category.name === "交際・娯楽");
-  assert.ok(entertainment.amount <= totalYen / 10, `entertainment cap at ${monthlyGross}`);
+  const social = results.find((category) => category.name === "交際");
+  assert.ok(social.amount <= totalYen / 10, `social cap at ${monthlyGross}`);
 }
 
 console.log("All allocation tests passed.");
